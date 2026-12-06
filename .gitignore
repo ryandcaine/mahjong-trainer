@@ -1,2 +1,5 @@
 .DS_Store
 node_modules/
+
+# Your own card stays on your computer: never commit it.
+my-card.txt

@@ -14,9 +14,6 @@
   --joker: #6b3fa0;
   --gold: #e0a526;
   --panel: #fffdf7;
-  --card-a: #0f8a8a;
-  --card-b: #d0661c;
-  --card-c: #7a4cc2;
 }
 
 * { box-sizing: border-box; }
@@ -155,12 +152,18 @@ button.win:hover { background: #c9342b; }
 .tip { font-size: .8rem; color: var(--muted); }
 .notes { padding-left: 1.1rem; font-size: .85rem; }
 
-.card-hand { display: flex; justify-content: space-between; gap: .5rem; padding: .25rem 0; border-bottom: 1px dotted #e3dac3; font-family: ui-monospace, Menlo, monospace; }
-.card-groups .cg { font-weight: 700; letter-spacing: .04em; }
-.color-a { color: var(--card-a); }
-.color-b { color: var(--card-b); }
-.color-c { color: var(--card-c); }
-.card-meta { white-space: nowrap; color: var(--muted); font-size: .8rem; font-family: inherit; }
+.card-hand { padding: .3rem 0; border-bottom: 1px dotted #e3dac3; }
+.card-row { display: flex; justify-content: space-between; gap: .5rem; }
+.card-groups { font-family: ui-monospace, Menlo, monospace; }
+.card-groups .cg { font-weight: 700; letter-spacing: .04em; color: #24305e; }
+.card-groups .color-g { color: var(--bam); }
+.card-groups .color-r { color: var(--crak); }
+.card-groups .color-b { color: var(--dot); }
+.card-meta { white-space: nowrap; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.card-desc { font-size: .78rem; color: var(--muted); }
+.card-errors { background: #fdecea; border: 1px solid #f1b5ae; color: #7a1d16; border-radius: 10px; padding: .6rem .8rem; margin: .5rem 0 .8rem; font-size: .85rem; }
+.card-errors ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+.card-errors code { color: var(--ink); }
 
 .log { padding-left: 1.2rem; font-size: .85rem; }
 .log li { margin-bottom: .2rem; }

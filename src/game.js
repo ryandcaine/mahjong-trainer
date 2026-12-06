@@ -308,7 +308,8 @@ export class Game {
   finishWin(playerIndex, target, discarder) {
     const p = this.players[playerIndex];
     const allTiles = [...p.concealed, ...p.exposures.flatMap((e) => e.tiles)];
-    const jokerless = !allTiles.includes(JOKER) && !target.hand.section.startsWith('Singles');
+    // Jokerless doubles the score — except hands that can't use jokers anyway (e.g. Singles & Pairs).
+    const jokerless = !allTiles.includes(JOKER) && target.hand.hasJokerGroups;
     const value = target.hand.points * (jokerless ? 2 : 1);
     const payments = [0, 0, 0, 0];
     for (let i = 0; i < 4; i++) {
