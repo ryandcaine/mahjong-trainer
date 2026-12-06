@@ -40,8 +40,9 @@ It's their copyrighted product, so this project uses its **own original practice
 (see `src/card.js`). They follow the same rules (colors = suits, jokers only in groups of 3+,
 concealed hands), so the skills carry over.
 
-You can add hands in `src/card.js` for your own practice. **Don't commit the official card's
-hands to a public repository**, since that would publish NMJL's card.
+To practice with the card your group uses, type its hands into a private `my-card.txt` file and
+choose **Card → My card** in the game. That file is in `.gitignore`, so it never leaves your
+computer. See `docs/MY_CARD.md` for the format.
 
 ## Project layout
 
@@ -50,7 +51,7 @@ hands to a public repository**, since that would publish NMJL's card.
 | `index.html` | The page itself |
 | `styles.css` | Colors, tile looks, layout |
 | `src/tiles.js` | The tile set, shuffling, sorting, tile names |
-| `src/card.js` | The Practice Card hands |
+| `src/card.js` | Reads cards written as text (and holds the Practice Card) |
 | `src/hands.js` | Works out how close a hand is to each card hand, and checks for Mahjong |
 | `src/ai.js` | How the computer chooses discards, passes and calls |
 | `src/game.js` | The rules and flow of a game (no screen code) |
@@ -66,7 +67,6 @@ hands to a public repository**, since that would publish NMJL's card.
 - [ ] Discard puzzles: "What would you throw?" drills
 - [ ] Defense drills: spot the dangerous discard
 - [ ] Speed mode with a turn timer
-- [ ] Year hands (using Soap as zero)
 - [ ] Publish on GitHub Pages
 
 See `docs/GETTING_STARTED.md` for the Git and GitHub walkthrough.

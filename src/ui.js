@@ -3,8 +3,8 @@
 
 import { Game } from './game.js';
 import { tileName, isSuit, JOKER } from './tiles.js';
-import { PRACTICE_CARD, displayGroup, hasVariableNumbers } from './card.js';
-import { rankTargets, targetProgress } from './hands.js';
+import { PRACTICE_CARD, parseCard } from './card.js';
+import { rankTargets, targetProgress, useCard } from './hands.js';
 import { rankDiscards } from './ai.js';
 import { LESSONS_HTML } from './lessons.js';
 
@@ -221,10 +221,10 @@ function renderCoach() {
     }).join('');
     const exposed = you.exposures.length ? `<span class="cgroup exposed-note">+ your exposures</span>` : '';
     return `<div class="target">
-      <div><b>${r.target.hand.name}</b> · ${r.target.hand.points} pts${r.target.hand.concealed ? ' · C' : ''}
+      <div><b>${r.target.hand.name}</b> · ${r.target.hand.concealed ? 'C' : 'X'}${r.target.hand.points}
         <span class="away">${r.deficiency === 0 && handSize === 14 ? 'Mahjong!' : `${r.deficiency} tile${r.deficiency === 1 ? '' : 's'} away`}</span></div>
       <div class="cgroups">${groups}${exposed}</div>
-      <div class="tip">${r.target.hand.tip}</div>
+      <div class="tip"><span class="card-groups">${handTextHTML(r.target.hand)}</span>${r.target.hand.description ? ' · ' + r.target.hand.description : ''}</div>
     </div>`;
   }).join('');
 
@@ -247,26 +247,50 @@ function renderCoach() {
     ${notes ? `<h2>Coach notes</h2><ul class="notes">${notes}</ul>` : ''}`;
 }
 
+/** A hand written the way the card prints it: colored groups. */
+function handTextHTML(hand) {
+  return hand.display.map((d) => `<span class="cg ${d.color ? 'color-' + d.color : ''}">${d.text}</span>`).join(' ');
+}
+
 function renderCard() {
+  const usingMine = cardChoice === 'mine' && myCard;
+  const card = usingMine ? myCard.hands : PRACTICE_CARD;
   const sections = {};
-  for (const hand of PRACTICE_CARD) (sections[hand.section] ||= []).push(hand);
+  for (const hand of card) (sections[hand.section] ||= []).push(hand);
   const html = Object.entries(sections).map(([name, hands]) => `
     <h3>${name}</h3>
     ${hands.map((h) => `
-      <div class="card-hand" title="${h.tip}">
-        <span class="card-groups">${h.groups.map((g) => {
-          const d = displayGroup(g);
-          return `<span class="cg ${d.color ? 'color-' + d.color : ''}">${d.text}</span>`;
-        }).join(' ')}</span>
-        <span class="card-meta">${hasVariableNumbers(h) ? '<i>any nos.</i> ' : ''}${h.concealed ? 'C' : 'X'} ${h.points}</span>
+      <div class="card-hand">
+        <div class="card-row">
+          <span class="card-groups">${handTextHTML(h)}</span>
+          <span class="card-meta">${h.concealed ? 'C' : 'X'}${h.points}</span>
+        </div>
+        ${h.description ? `<div class="card-desc">${h.description}</div>` : ''}
       </div>`).join('')}`).join('');
-  $('#panel-card').innerHTML = `
-    <h2>Practice Card</h2>
-    <p class="muted">An original card for practice — <b>not</b> the official NMJL card your grandma's group uses.
-    Colors = suits (same color, same suit; different colors, different suits). D = the dragon matching that color's suit;
-    R/G/0 = Red, Green, Soap. "any nos." = the numbers shown are an example (e.g. 11 222 333 could be 44 555 666).
-    X = exposures allowed, C = concealed.</p>
-    ${html}`;
+
+  let header;
+  if (usingMine) {
+    header = `<h2>My Card</h2>
+      <p class="muted">Loaded from <code>my-card.txt</code> on your computer: ${myCard.hands.length} hands.
+      Edit the file and reload the page to see changes.</p>`;
+  } else {
+    header = `<h2>Practice Card</h2>
+      <p class="muted">An original card for practice, <b>not</b> the official NMJL card.
+      Colors = suits: same color, same suit; different colors, different suits.</p>`;
+  }
+  let errorsHTML = '';
+  if (myCard && myCard.errors.length) {
+    errorsHTML = `<div class="card-errors"><b>${myCard.errors.length} line${myCard.errors.length === 1 ? '' : 's'} in my-card.txt need fixing</b>
+      (those hands are left out until fixed):
+      <ul>${myCard.errors.map((e) => `<li><b>Line ${e.line}:</b> ${escapeHTML(e.message)}<br><code>${escapeHTML(e.text)}</code></li>`).join('')}</ul></div>`;
+  } else if (myCardStatus === 'missing') {
+    errorsHTML = '<p class="muted">Want to practice with your own card? Make a <code>my-card.txt</code> in the project folder. See <code>docs/MY_CARD.md</code>.</p>';
+  }
+  $('#panel-card').innerHTML = header + errorsHTML + html;
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
 function renderLog() {
@@ -398,9 +422,56 @@ function newGame(rotateDealer) {
   render();
 }
 
+// ---------------------------------------------------------------- which card?
+//
+// If there's a my-card.txt in the project folder, the game can use it. That file is listed in
+// .gitignore, so it stays on your computer and never goes to GitHub.
+
+const cardEl = $('#card-choice');
+let myCard = null;          // { hands, errors } from my-card.txt
+let myCardStatus = 'none';  // 'loaded' | 'missing'
+let cardChoice = store.get('card', 'mine');
+
+async function loadMyCard() {
+  try {
+    const res = await fetch('my-card.txt', { cache: 'no-store' });
+    if (!res.ok) throw new Error('not found');
+    myCard = parseCard(await res.text(), { idPrefix: 'm' });
+    myCardStatus = 'loaded';
+  } catch {
+    myCard = null;
+    myCardStatus = 'missing';
+  }
+  const mineOption = cardEl.querySelector('option[value="mine"]');
+  if (myCard && myCard.hands.length) {
+    mineOption.disabled = false;
+    mineOption.textContent = `My card (${myCard.hands.length} hands)`;
+  } else {
+    mineOption.disabled = true;
+    mineOption.textContent = myCard ? 'My card (no valid hands yet)' : 'My card (no my-card.txt)';
+  }
+  if (cardChoice === 'mine' && !(myCard && myCard.hands.length)) cardChoice = 'practice';
+  cardEl.value = cardChoice;
+  applyCard();
+  if (myCard && myCard.errors.length) {
+    flash(`my-card.txt: ${myCard.errors.length} line(s) need fixing. See the Card tab.`);
+  }
+}
+
+function applyCard() {
+  useCard(cardChoice === 'mine' && myCard ? myCard.hands : PRACTICE_CARD);
+  renderCard();
+}
+
+cardEl.addEventListener('change', () => {
+  cardChoice = cardEl.value;
+  store.set('card', cardChoice);
+  applyCard();
+  newGame(false);
+});
+
 $('#panel-learn').innerHTML = LESSONS_HTML;
-renderCard();
-newGame(false);
+loadMyCard().then(() => newGame(false));
 
 // Handy for poking around in the browser console: try `mj.game.human.concealed`
 window.mj = { get game() { return game; } };
