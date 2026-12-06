@@ -38,7 +38,7 @@ export class Game {
     this.rng = opts.rng || Math.random;
     this.level = opts.level || 'normal';
     this.dealer = opts.dealer ?? 0;
-    const names = opts.names || ['You', 'Rose', 'Mei', 'Shirley'];
+    const names = opts.names || ['You', 'Rileigh', 'Michelle', 'Jeff'];
     this.players = names.map((name, i) => ({
       name,
       isHuman: i === 0 && !opts.allBots,
