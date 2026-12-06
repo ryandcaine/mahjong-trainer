@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mahjong Trainer — American Mahjong Practice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🀄 Mahjong Trainer</h1>
+    <div class="controls">
+      <label>Opponents
+        <select id="level">
+          <option value="easy">Easy</option>
+          <option value="normal">Normal</option>
+        </select>
+      </label>
+      <label>Speed
+        <select id="speed">
+          <option value="1200">Relaxed</option>
+          <option value="650">Brisk</option>
+          <option value="250">Fast</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="hints"> Coach hints</label>
+      <button id="new-game">New game</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="table" id="table" aria-label="Mahjong table"></section>
+
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button data-tab="coach" class="active">Coach</button>
+        <button data-tab="card">Card</button>
+        <button data-tab="learn">How to play</button>
+        <button data-tab="log">Log</button>
+      </nav>
+      <div class="panel" id="panel-coach"></div>
+      <div class="panel hidden" id="panel-card"></div>
+      <div class="panel hidden" id="panel-learn"></div>
+      <div class="panel hidden" id="panel-log"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
